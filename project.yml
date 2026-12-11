@@ -19,7 +19,7 @@ targets:
           - "**/*.entitlements"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.kitik.worsequery
+        PRODUCT_BUNDLE_IDENTIFIER: io.kitik.worsequeryapp
         SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridging-Header.h
         CODE_SIGN_ENTITLEMENTS: Sources/worse_query.entitlements
         HEADER_SEARCH_PATHS: "$(SRCROOT)/Sources"
