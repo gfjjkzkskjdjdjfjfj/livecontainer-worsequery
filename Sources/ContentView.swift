@@ -174,7 +174,7 @@ struct ContentView: View {
             return sandboxHandle ?? -255
         }
         
-        // Определяем версию ОС и тип пути
+        // Определяем версию ОС и тип целевого пути
         let majorVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
         let isAppGroupPath = path.contains("/var/mobile/Containers/Shared/AppGroup")
         
@@ -186,13 +186,29 @@ struct ContentView: View {
         if majorVersion == 26 {
             useAltFlags = isAppGroupPath
         } else {
-            // Для iOS 27 и всех остальных версий (включая будущие) используем флаг для 27
             useAltFlags = false
         }
         
-        print("iOS \(majorVersion), AppGroup: \(isAppGroupPath), alt_flags: \(useAltFlags)")
+        // ==========================================
+        // ГЛАВНОЕ ИСПРАВЛЕНИЕ: Получаем реальный путь группы от iOS
+        // ==========================================
+        let groupIdentifier = "group.io.kitik.worsequery"
         
-        let handle = worse_query(path, "group.io.kitik.worsequery", useAltFlags, false)
+        // containerURL спросит у системы, какой путь использовать для этой группы.
+        // В LiveContainer он вернет путь, который перехватил контейнер.
+        // При обычной установке (SideStore/AltStore) — реальный путь.
+        guard let appGroupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier) else {
+            print("iOS \(majorVersion), AppGroup: \(isAppGroupPath), alt_flags: \(useAltFlags)")
+            print("failed to access group! (containerURL вернул nil. App Group отсутствует в подписи!)")
+            return -1
+        }
+        
+        let realGroupPath = appGroupURL.path
+        print("iOS \(majorVersion), AppGroup: \(isAppGroupPath), alt_flags: \(useAltFlags)")
+        print("Resolved Group Path: \(realGroupPath)")
+        
+        // Передаем в worse_query РЕАЛЬНЫЙ путь, который дала система
+        let handle = worse_query(path, realGroupPath, useAltFlags, false)
         
         switch handle {
         case -1:
