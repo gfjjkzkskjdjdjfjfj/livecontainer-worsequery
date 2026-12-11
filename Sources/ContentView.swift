@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Security // Необходимо для SecTask
 
 struct ContentView: View {
     @StateObject private var console = Console()
@@ -190,25 +191,29 @@ struct ContentView: View {
         }
         
         // ==========================================
-        // ГЛАВНОЕ ИСПРАВЛЕНИЕ: Получаем реальный путь группы от iOS
+        // ИСПРАВЛЕНИЕ: Получаем реальное ИМЯ группы от iOS (как в Erosion)
         // ==========================================
-        let groupIdentifier = "group.io.kitik.worsequery"
+        var resolvedGroupName = "group.io.kitik.worsequery" // Fallback
         
-        // containerURL спросит у системы, какой путь использовать для этой группы.
-        // В LiveContainer он вернет путь, который перехватил контейнер.
-        // При обычной установке (SideStore/AltStore) — реальный путь.
-        guard let appGroupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier) else {
-            print("iOS \(majorVersion), AppGroup: \(isAppGroupPath), alt_flags: \(useAltFlags)")
-            print("failed to access group! (containerURL вернул nil. App Group отсутствует в подписи!)")
-            return -1
+        // SecTask читает entitlements, которые реально применила система
+        if let task = SecTaskCreateFromSelf(nil),
+           let groups = SecTaskCopyValueForEntitlement(task, "com.apple.security.application-groups" as CFString, nil) {
+            
+            if let groupArray = groups as? [String], let firstGroup = groupArray.first {
+                // В LiveContainer это может быть длинный путь, поэтому берем только последний компонент
+                if firstGroup.contains("/") {
+                    resolvedGroupName = firstGroup.components(separatedBy: "/").last ?? "group.io.kitik.worsequery"
+                } else {
+                    resolvedGroupName = firstGroup
+                }
+            }
         }
         
-        let realGroupPath = appGroupURL.path
         print("iOS \(majorVersion), AppGroup: \(isAppGroupPath), alt_flags: \(useAltFlags)")
-        print("Resolved Group Path: \(realGroupPath)")
+        print("Using Group ID: \(resolvedGroupName)")
         
-        // Передаем в worse_query РЕАЛЬНЫЙ путь, который дала система
-        let handle = worse_query(path, realGroupPath, useAltFlags, false)
+        // Передаем в worse_query чистое ИМЯ группы, а не путь!
+        let handle = worse_query(path, resolvedGroupName, useAltFlags, false)
         
         switch handle {
         case -1:
