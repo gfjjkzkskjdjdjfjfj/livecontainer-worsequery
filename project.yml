@@ -5,8 +5,8 @@ options:
     iOS: "27.2"
 settings:
   base:
-    DEVELOPMENT_TEAM: YOUR_TEAM_ID
-    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
     IPHONEOS_DEPLOYMENT_TARGET: "27.2"
 targets:
   TestApp:
@@ -18,8 +18,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.testapp
-        CODE_SIGN_IDENTITY: "Apple Distribution"
-        PROVISIONING_PROFILE_SPECIFIER: "Your_Profile_Name"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
