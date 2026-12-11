@@ -42,4 +42,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: worsequery-Unsigned-IPA
-          path: ${{ runner.temp }}/TestApp-unsigned.ipa
+          path: ${{ runner.temp }}/worsequery-unsigned.ipa
