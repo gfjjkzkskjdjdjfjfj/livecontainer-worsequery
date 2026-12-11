@@ -21,8 +21,8 @@ jobs:
       - name: Build without signing
         run: |
           xcodebuild \
-            -project TestApp.xcodeproj \
-            -scheme TestApp \
+            -project worsequery.xcodeproj \
+            -scheme worsequery \
             -sdk iphoneos \
             -configuration Debug \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
@@ -36,10 +36,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/Payload"
           cp -R "$APP_PATH" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
-          zip -qry TestApp-unsigned.ipa Payload
+          zip -qry worsequery-unsigned.ipa Payload
 
       - name: Upload unsigned .ipa
         uses: actions/upload-artifact@v4
         with:
-          name: TestApp-Unsigned-IPA
+          name: worsequery-Unsigned-IPA
           path: ${{ runner.temp }}/TestApp-unsigned.ipa
