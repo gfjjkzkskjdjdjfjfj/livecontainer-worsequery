@@ -178,9 +178,9 @@ struct ContentView: View {
         
         var handle: Int64 = -255
         if path.contains("/var/mobile/Containers/Shared/AppGroup") && ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 {
-            handle = worse_query(path, "io.kitik.worsequery", true, false)
+            handle = worse_query(path, "group.io.kitik.worsequery", true, false)
         } else {
-            handle = worse_query(path, "io.kitik.worsequery", false, false)
+            handle = worse_query(path, "group.io.kitik.worsequery", false, false)
         }
         switch handle {
         case -1:
