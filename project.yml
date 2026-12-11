@@ -1,6 +1,6 @@
-name: TestApp
+name: worsequery
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: io.kitik
   deploymentTarget:
     iOS: "18.0"
 settings:
@@ -19,7 +19,7 @@ targets:
           - "**/*.entitlements"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.testapp
+        PRODUCT_BUNDLE_IDENTIFIER: io.kitik.worsequery
         SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridging-Header.h
         CODE_SIGN_ENTITLEMENTS: Sources/worse_query.entitlements
         HEADER_SEARCH_PATHS: "$(SRCROOT)/Sources"
