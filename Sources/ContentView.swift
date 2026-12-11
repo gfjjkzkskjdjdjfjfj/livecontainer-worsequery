@@ -44,11 +44,9 @@ struct ContentView: View {
                 .disabled(path.isEmpty)
                 
                 Section("Enumeration") {
-                    // Reliable, but insanely slow
                     Button("Get Paths (pathleak)") {
                         leakPaths(path)
                     }
-                    // Only works on directories that can get a parent directory extension (AppGroup and System on 27.x)
                     Button("Get Paths (parentdir)") {
                         listPaths(path)
                     }
@@ -176,12 +174,26 @@ struct ContentView: View {
             return sandboxHandle ?? -255
         }
         
-        var handle: Int64 = -255
-        if path.contains("/var/mobile/Containers/Shared/AppGroup") && ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 {
-            handle = worse_query(path, "group.io.kitik.worsequery", true, false)
+        // Определяем версию ОС и тип пути
+        let majorVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        let isAppGroupPath = path.contains("/var/mobile/Containers/Shared/AppGroup")
+        
+        // Логика выбора флага:
+        // - iOS 26 + AppGroup -> true (флаг 0x0000000800000000, bit 35)
+        // - iOS 27 (любой путь) -> false (флаг 0x0000008000000000, bit 39)
+        // - iOS 26 + не-AppGroup -> false (флаг 0x0000008000000000, bit 39)
+        let useAltFlags: Bool
+        if majorVersion == 26 {
+            useAltFlags = isAppGroupPath
         } else {
-            handle = worse_query(path, "group.io.kitik.worsequery", false, false)
+            // Для iOS 27 и всех остальных версий (включая будущие) используем флаг для 27
+            useAltFlags = false
         }
+        
+        print("iOS \(majorVersion), AppGroup: \(isAppGroupPath), alt_flags: \(useAltFlags)")
+        
+        let handle = worse_query(path, "group.io.kitik.worsequery", useAltFlags, false)
+        
         switch handle {
         case -1:
             print("failed to access group!")
@@ -192,7 +204,7 @@ struct ContentView: View {
         case -4:
             print("failed to create symlink!")
         case -5:
-            print("query rejected!")
+            print("query rejected! (флаг не соответствует версии ОС или путь недопустим)")
         case -6:
             print("kernel refused extension issue!")
         case -255:
