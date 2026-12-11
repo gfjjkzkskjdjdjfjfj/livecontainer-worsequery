@@ -25,6 +25,18 @@ jobs:
             -scheme TestApp \
             -sdk iphoneos \
             -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             build
+
+      - name: Zip built .app
+        run: |
+          APP_PATH=$(find "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphoneos" -name "*.app" -maxdepth 1 | head -n 1)
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$RUNNER_TEMP/TestApp.app.zip"
+
+      - name: Upload built .app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestApp-Unsigned
+          path: ${{ runner.temp }}/TestApp.app.zip
