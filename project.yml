@@ -2,17 +2,17 @@ name: TestApp
 options:
   bundleIdPrefix: com.example
   deploymentTarget:
-    iOS: "27.2"
+    iOS: "18.0"
 settings:
   base:
     CODE_SIGNING_ALLOWED: NO
     CODE_SIGNING_REQUIRED: NO
-    IPHONEOS_DEPLOYMENT_TARGET: "27.2"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
 targets:
   TestApp:
     type: application
     platform: iOS
-    deploymentTarget: "27.2"
+    deploymentTarget: "18.0"
     sources:
       - Sources
     settings:
