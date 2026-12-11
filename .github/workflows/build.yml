@@ -1,4 +1,4 @@
-name: Build iOS App (Unsigned)
+name: Build Unsigned iOS IPA
 
 on:
   workflow_dispatch:
@@ -30,13 +30,16 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build
 
-      - name: Zip built .app
+      - name: Package unsigned .ipa
         run: |
           APP_PATH=$(find "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphoneos" -name "*.app" -maxdepth 1 | head -n 1)
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$RUNNER_TEMP/TestApp.app.zip"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          zip -qry TestApp-unsigned.ipa Payload
 
-      - name: Upload built .app artifact
+      - name: Upload unsigned .ipa
         uses: actions/upload-artifact@v4
         with:
-          name: TestApp-Unsigned
-          path: ${{ runner.temp }}/TestApp.app.zip
+          name: TestApp-Unsigned-IPA
+          path: ${{ runner.temp }}/TestApp-unsigned.ipa
