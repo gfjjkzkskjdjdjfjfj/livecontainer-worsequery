@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import Security // Необходимо для SecTask
 
 struct ContentView: View {
     @StateObject private var console = Console()
@@ -175,14 +174,9 @@ struct ContentView: View {
             return sandboxHandle ?? -255
         }
         
-        // Определяем версию ОС и тип целевого пути
         let majorVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
         let isAppGroupPath = path.contains("/var/mobile/Containers/Shared/AppGroup")
         
-        // Логика выбора флага:
-        // - iOS 26 + AppGroup -> true (флаг 0x0000000800000000, bit 35)
-        // - iOS 27 (любой путь) -> false (флаг 0x0000008000000000, bit 39)
-        // - iOS 26 + не-AppGroup -> false (флаг 0x0000008000000000, bit 39)
         let useAltFlags: Bool
         if majorVersion == 26 {
             useAltFlags = isAppGroupPath
@@ -191,47 +185,33 @@ struct ContentView: View {
         }
         
         // ==========================================
-        // ИСПРАВЛЕНИЕ: Получаем реальное ИМЯ группы от iOS (как в Erosion)
+        // ПОЛУЧАЕМ ИМЯ ГРУППЫ ИЗ OBJC-ФУНКЦИИ
         // ==========================================
-        var resolvedGroupName = "group.io.kitik.worsequery" // Fallback
-        
-        // SecTask читает entitlements, которые реально применила система
-        if let task = SecTaskCreateFromSelf(nil),
-           let groups = SecTaskCopyValueForEntitlement(task, "com.apple.security.application-groups" as CFString, nil) {
-            
-            if let groupArray = groups as? [String], let firstGroup = groupArray.first {
-                // В LiveContainer это может быть длинный путь, поэтому берем только последний компонент
-                if firstGroup.contains("/") {
-                    resolvedGroupName = firstGroup.components(separatedBy: "/").last ?? "group.io.kitik.worsequery"
-                } else {
-                    resolvedGroupName = firstGroup
-                }
+        var groupName = "group.io.kitik.worsequery" // fallback
+        if let cStr = worse_query_get_app_group() {
+            let fullPath = cStr as String
+            // Если LiveContainer вернул длинный путь, берем только имя группы
+            if fullPath.contains("/") {
+                groupName = fullPath.components(separatedBy: "/").last ?? "group.io.kitik.worsequery"
+            } else {
+                groupName = fullPath
             }
         }
         
         print("iOS \(majorVersion), AppGroup: \(isAppGroupPath), alt_flags: \(useAltFlags)")
-        print("Using Group ID: \(resolvedGroupName)")
+        print("Using Group ID: \(groupName)")
         
-        // Передаем в worse_query чистое ИМЯ группы, а не путь!
-        let handle = worse_query(path, resolvedGroupName, useAltFlags, false)
+        let handle = worse_query(path, groupName, useAltFlags, false)
         
         switch handle {
-        case -1:
-            print("failed to access group!")
-        case -2:
-            print("failed to resolve functions!")
-        case -3:
-            print("failed to create query!")
-        case -4:
-            print("failed to create symlink!")
-        case -5:
-            print("query rejected! (флаг не соответствует версии ОС или путь недопустим)")
-        case -6:
-            print("kernel refused extension issue!")
-        case -255:
-            print("target doesn't exist!")
-        default:
-            print("handle: \(handle)")
+        case -1: print("failed to access group!")
+        case -2: print("failed to resolve functions!")
+        case -3: print("failed to create query!")
+        case -4: print("failed to create symlink!")
+        case -5: print("query rejected! (флаг не соответствует версии ОС или путь недопустим)")
+        case -6: print("kernel refused extension issue!")
+        case -255: print("target doesn't exist!")
+        default: print("handle: \(handle)")
         }
         return handle
     }
